@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ห้องปรุงน้ำยาเสกสัตว์เลี้ยงในฝัน - Magic Pet Potion Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            kid: ['"Mali"', '"Prompt"', '"Noto Sans Thai"', '"Sarabun"', 'sans-serif'],
+            body: ['"Prompt"', '"Noto Sans Thai"', '"Sarabun"', 'sans-serif'],
+          },
+          colors: {
+            labCream: '#FFF9F2',
+            labNight: '#151329',
+            cardNight: '#211E3D',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    body {
+      font-family: 'Mali', 'Prompt', 'Noto Sans Thai', 'Sarabun', sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* ปุ่มสไตล์ของเล่น 3D กดสนุก รองรับการสัมผัสบนมือถือและ iPad */
+    .toy-btn {
+      min-height: 44px;
+      touch-action: manipulation;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .toy-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2) !important;
+    }
+    .toy-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* แถบเลื่อนปรับระดับเสียงสไตล์น่ารัก */
+    input[type="range"].voice-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.28);
+      outline: none;
+    }
+    input[type="range"].voice-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284C7;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    input[type="range"].voice-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284C7;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+
+    /* แอนิเมชันลอยตัวของหม้อและสัตว์เลี้ยง */
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: floatGentle 2.8s ease-in-out infinite;
+    }
+
+    /* แอนิเมชันฟองน้ำยาเดือดปุดๆ */
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.5); opacity: 0.9; }
+      100% { transform: translateY(-65px) scale(1.25); opacity: 0; }
+    }
+    .potion-bubble {
+      position: absolute;
+      border-radius: 9999px;
+      animation: bubbleRise 1.6s ease-in infinite;
+    }
+
+    /* แอนิเมชันคนหม้อวิเศษ */
+    @keyframes stirCauldron {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.04); }
+      50% { transform: rotate(0deg) scale(1.06); }
+      75% { transform: rotate(6deg) scale(1.04); }
+    }
+    .animate-stir {
+      animation: stirCauldron 0.45s ease-in-out infinite;
+    }
+
+    /* แอนิเมชันวัตถุดิบลอยลงหม้อ */
+    @keyframes dropIntoPot {
+      0% { transform: translateY(-90px) scale(1.25) rotate(-15deg); opacity: 1; }
+      75% { transform: translateY(5px) scale(0.95) rotate(10deg); opacity: 1; }
+      100% { transform: translateY(25px) scale(0.2); opacity: 0; }
+    }
+    .animate-drop-item {
+      animation: dropIntoPot 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+    }
+
+    /* แอนิเมชันขยับปากของพี่สาวแม่มดเวลาพูด */
+    @keyframes witchTalk {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1.15); }
+    }
+    .witch-mouth-talking {
+      transform-origin: center;
+      animation: witchTalk 0.22s ease-in-out infinite;
+    }
+
+    /* แอนิเมชันสั่นเตือนเบาๆ เมื่อยังกรอกฟอร์มไม่ครบ */
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shakeGentle 0.35s ease-in-out;
+    }
+
+    /* บล็อกคำสั่งที่กำลังทำงาน */
+    .step-active {
+      transform: scale(1.08) translateY(-4px);
+      box-shadow: 0 0 0 4px #FDE047, 0 10px 20px rgba(250, 204, 21, 0.5) !important;
+      z-index: 20;
+    }
+
+    /* แถบเลื่อน */
+    .nice-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.4);
+      border-radius: 999px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+    }
+  </style>
+</head>
+<body class="bg-labCream text-slate-800 dark:bg-labNight dark:text-slate-100 min-h-screen flex flex-col">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =========================================================================
+       หน้าแรก (Title Screen)
+       ========================================================================= -->
+  <div id="title-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-purple-600 via-fuchsia-500 to-amber-400 p-4 overflow-y-auto">
+    <div class="bg-white/95 dark:bg-cardNight/95 backdrop-blur-md rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-300 my-auto">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/70 dark:text-purple-200 text-xs font-extrabold mb-3">
+        <span id="title-sparkle-icon" class="w-4 h-4 inline-block"></span>
+        <span>เกมฝึกทักษะอัลกอริทึม ป.1 – ป.6</span>
+      </div>
+      <div id="title-hero-art" class="w-44 h-36 mx-auto my-2 animate-float"></div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-purple-950 dark:text-amber-300 leading-tight mt-2">
+        ห้องปรุงน้ำยา<br/>เสกสัตว์เลี้ยงในฝัน
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 mb-6 leading-relaxed">
+        มาเรียงลำดับวัตถุดิบและร่ายคาถาอัลกอริทึม เพื่อฟักไข่สัตว์เลี้ยงแฟนตาซีสุดน่ารักทั้ง 6 ตัวกันเถอะ!
+      </p>
+      <button onclick="openRegistrationScreen()"
+        class="toy-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 text-white font-extrabold text-lg sm:text-xl border-b-4 border-orange-700 shadow-xl flex items-center justify-center gap-2.5">
+        <span id="title-play-icon" class="w-7 h-7 inline-block"></span>
+        <span>เริ่มเข้าเกม</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       หน้าลงทะเบียนนักเรียน (บังคับกรอก ชื่อ เลขที่ และชั้นเรียน)
+       ========================================================================= -->
+  <div id="registration-screen" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-md p-4 overflow-y-auto">
+    <form id="reg-card" onsubmit="submitStudentRegistration(event)" novalidate
+      class="bg-white dark:bg-cardNight rounded-3xl max-w-md w-full p-5 sm:p-7 shadow-2xl border-4 border-purple-300 dark:border-purple-500 my-auto">
+      <div class="flex items-center gap-3 mb-4">
+        <div id="reg-badge-icon" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 p-2 shrink-0 shadow-md"></div>
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-purple-950 dark:text-amber-300">
+            ลงทะเบียนนักปรุงยาตัวน้อย
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            กรุณากรอกข้อมูลให้ครบก่อนเข้าห้องทดลองนะจ๊ะ
+          </p>
+        </div>
+      </div>
+
+      <div id="reg-error-msg" class="hidden mb-3 px-3.5 py-2.5 rounded-2xl bg-rose-100 dark:bg-rose-950/80 border-2 border-rose-400 text-rose-800 dark:text-rose-200 text-xs sm:text-sm font-bold text-center">
+        กรุณากรอกข้อมูลให้ครบทุกช่อง
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label for="input-student-name" class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
+            1. ชื่อ - นามสกุล ของนักเรียน <span class="text-rose-500">*</span>
+          </label>
+          <input id="input-student-name" type="text" placeholder="เช่น ด.ญ. ใจดี รักเรียน"
+            class="w-full px-4 py-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white font-semibold text-sm sm:text-base focus:outline-none focus:border-purple-500" />
+        </div>
+
+        <div>
+          <label for="input-student-number" class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
+            2. เลขที่ (1 - 60) <span class="text-rose-500">*</span>
+          </label>
+          <input id="input-student-number" type="number" min="1" max="60" inputmode="numeric" placeholder="เช่น 12"
+            class="w-full px-4 py-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white font-semibold text-sm sm:text-base focus:outline-none focus:border-purple-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+            3. เลือกระดับชั้นประถมศึกษา <span class="text-rose-500">*</span>
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-grade="ป.1" onclick="selectGrade('ป.1')" class="grade-btn toy-btn py-2.5 px-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-base text-slate-700 dark:text-slate-200">ป.1</button>
+            <button type="button" data-grade="ป.2" onclick="selectGrade('ป.2')" class="grade-btn toy-btn py-2.5 px-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-base text-slate-700 dark:text-slate-200">ป.2</button>
+            <button type="button" data-grade="ป.3" onclick="selectGrade('ป.3')" class="grade-btn toy-btn py-2.5 px-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-base text-slate-700 dark:text-slate-200">ป.3</button>
+            <button type="button" data-grade="ป.4" onclick="selectGrade('ป.4')" class="grade-btn toy-btn py-2.5 px-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-base text-slate-700 dark:text-slate-200">ป.4</button>
+            <button type="button" data-grade="ป.5" onclick="selectGrade('ป.5')" class="grade-btn toy-btn py-2.5 px-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-base text-slate-700 dark:text-slate-200">ป.5</button>
+            <button type="button" data-grade="ป.6" onclick="selectGrade('ป.6')" class="grade-btn toy-btn py-2.5 px-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-base text-slate-700 dark:text-slate-200">ป.6</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit"
+        class="toy-btn w-full mt-5 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-base sm:text-lg border-b-4 border-teal-800 shadow-lg flex items-center justify-center gap-2">
+        <span id="reg-submit-icon" class="w-6 h-6 inline-block"></span>
+        <span>เข้าสู่ห้องปรุงน้ำยา!</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- =========================================================================
+       แถบเมนูด้านบน (Header) แสดงป้ายชื่อนักเรียน + ปุ่มควบคุม + ตัวปรับระดับเสียงนุ่มนวล
+       ========================================================================= -->
+  <header class="w-full max-w-6xl mx-auto px-2.5 sm:px-6 pt-2.5 sm:pt-3 pb-1.5 flex flex-wrap items-center justify-between gap-2">
+    <!-- โลโก้เกม + ป้ายชื่อนักเรียน -->
+    <div class="flex items-center gap-2 bg-white/95 dark:bg-cardNight/95 px-3 py-1.5 sm:py-2 rounded-3xl shadow-sm border-2 border-purple-200 dark:border-purple-500/40 max-w-full">
+      <div id="header-logo-svg" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-fuchsia-400 to-purple-600 p-1.5 flex items-center justify-center shadow-inner shrink-0"></div>
+      <div class="min-w-0">
+        <h1 class="text-xs sm:text-base font-bold text-purple-900 dark:text-amber-300 leading-tight truncate">
+          ห้องปรุงน้ำยาเสกสัตว์เลี้ยงในฝัน
+        </h1>
+        <!-- ป้ายข้อมูลนักเรียนที่ลงทะเบียน -->
+        <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+          <span id="student-hud-badge" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-indigo-900/80 dark:text-amber-200 border border-amber-300 dark:border-indigo-600 truncate max-w-[190px] sm:max-w-xs">
+            ผู้เล่น: รอลงทะเบียน
+          </span>
+          <button onclick="switchStudentPlayer()" title="เปลี่ยนผู้เล่นสำหรับนักเรียนคนถัดไป"
+            class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+            เปลี่ยนคนเล่น
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ปุ่มควบคุมระบบ (จัดวางให้กดง่ายบนมือถือ iPad และแท็บเล็ต) -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end w-full sm:w-auto">
+      <!-- สมุดสะสมสัตว์เลี้ยง -->
+      <button onclick="openPetBook()"
+        class="toy-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-800 border-b-4 border-amber-300 dark:bg-amber-900/50 dark:text-amber-200 dark:border-amber-700 shadow-sm">
+        <span id="nav-book-icon" class="w-4 h-4 inline-block"></span>
+        <span>สัตว์เลี้ยง (<span id="pet-count-badge">0</span>/6)</span>
+      </button>
+
+      <!-- เลือกด่าน -->
+      <button onclick="openStageSelector()"
+        class="toy-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-purple-100 text-purple-800 border-b-4 border-purple-300 dark:bg-purple-900/50 dark:text-purple-200 dark:border-purple-700 shadow-sm">
+        <span id="nav-scroll-icon" class="w-4 h-4 inline-block"></span>
+        <span>สูตรที่ <span id="header-stage-num">1</span>/6</span>
+      </button>
+
+      <!-- เปิด/ปิดเสียงเพลง -->
+      <button onclick="toggleMusic()"
+        class="toy-btn flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-pink-100 text-pink-700 border-b-4 border-pink-300 dark:bg-pink-900/50 dark:text-pink-200 dark:border-pink-700 shadow-sm"
+        title="เปิด/ปิดเพลงบรรเลงนุ่มนวล">
+        <span id="music-icon-box" class="w-4 h-4 inline-block"></span>
+        <span id="music-text" class="hidden md:inline">เพลง: เปิด</span>
+      </button>
+
+      <!-- ควบคุมเสียงพากย์พี่สาว (กดสลับระดับ เบา 40% / นุ่มนวล 25% / ปิด + แถบเลื่อนละเอียด) -->
+      <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-sky-100 text-sky-800 border-b-4 border-sky-300 dark:bg-sky-900/50 dark:text-sky-200 dark:border-sky-700 shadow-sm min-h-[44px]">
+        <button onclick="cycleVoicePreset()" class="flex items-center gap-1 text-xs sm:text-sm font-bold active:scale-95 transition-transform" title="แตะเพื่อสลับระดับเสียงพูด (เบา 40% / นุ่มนวล 25% / ปิด)">
+          <span id="voice-icon-box" class="w-4 h-4 inline-block shrink-0"></span>
+          <span id="voice-level-label" class="whitespace-nowrap">เสียง: 40%</span>
+        </button>
+        <input id="voice-volume-slider" type="range" min="0" max="75" step="5" value="40"
+          oninput="onVoiceSliderChange(this.value)"
+          aria-label="ปรับความดังเสียงพากย์"
+          class="voice-slider w-14 sm:w-16 hidden sm:block" />
+      </div>
+
+      <!-- สลับธีม -->
+      <button onclick="toggleTheme()"
+        class="toy-btn w-11 h-11 rounded-2xl flex items-center justify-center bg-indigo-100 text-indigo-700 border-b-4 border-indigo-300 dark:bg-indigo-900/60 dark:text-yellow-300 dark:border-indigo-700 shadow-sm shrink-0"
+        title="สลับโหมดกลางวัน / กลางคืน">
+        <span id="theme-icon-box" class="w-5 h-5 inline-block"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       พื้นที่เล่นเกมหลัก (Responsive 3 ระดับ: มือถือ / iPad-แท็บเล็ต / เดสก์ท็อป)
+       ========================================================================= -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-2.5 sm:px-5 lg:px-6 py-1.5 sm:py-2 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start pb-6">
+
+    <!-- ฝั่งซ้าย/ด้านบน: พี่สาวแม่มด + หม้อปรุงน้ำยาวิเศษ (5 คอลัมน์บน iPad, 6 คอลัมน์บนจอใหญ่) -->
+    <section class="md:col-span-5 lg:col-span-6 flex flex-col gap-2.5 sm:gap-3">
+
+      <!-- กล่องพี่สาวแม่มดและคำบรรยายแบบลื่นไหล (กะทัดรัดบนมือถือเพื่อให้เห็นหม้อและปุ่มพร้อมกัน) -->
+      <div class="bg-white dark:bg-cardNight rounded-3xl p-3 sm:p-4 shadow-md border-2 border-pink-200 dark:border-purple-500/40 flex items-center gap-2.5 sm:gap-3">
+        <!-- ตัวการ์ตูนพี่สาวแม่มดใจดี (SVG ขยับปากเวลาพูด) -->
+        <div class="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 shrink-0 rounded-2xl bg-gradient-to-b from-purple-100 to-pink-100 dark:from-indigo-900 dark:to-purple-900 border-2 border-purple-300 dark:border-purple-600 flex items-center justify-center overflow-hidden shadow-inner">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M18,40 Q50,32 82,40 L74,45 Q50,38 26,45 Z" fill="#7E22CE"/>
+            <path d="M32,38 L50,8 L68,38 Z" fill="#9333EA"/>
+            <rect x="33" y="33" width="34" height="5" rx="2" fill="#FACC15"/>
+            <path d="M26,44 Q20,75 30,88 L70,88 Q80,75 74,44 Z" fill="#92400E"/>
+            <circle cx="50" cy="58" r="22" fill="#FDE68A"/>
+            <circle cx="42" cy="55" r="3.2" fill="#1E293B"/>
+            <circle cx="58" cy="55" r="3.2" fill="#1E293B"/>
+            <circle cx="41" cy="54" r="1.1" fill="#FFFFFF"/>
+            <circle cx="57" cy="54" r="1.1" fill="#FFFFFF"/>
+            <ellipse cx="35" cy="62" rx="4" ry="2.5" fill="#F472B6" opacity="0.7"/>
+            <ellipse cx="65" cy="62" rx="4" ry="2.5" fill="#F472B6" opacity="0.7"/>
+            <ellipse id="witch-mouth" cx="50" cy="67" rx="4.5" ry="2" fill="#E11D48"/>
+          </svg>
+        </div>
+
+        <!-- กล่องข้อความคำพูด + ปุ่มฟังซ้ำ -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-1.5 mb-1 flex-wrap">
+            <span id="stage-badge" class="text-[11px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100">
+              สูตรที่ 1 • ป.1-ป.2
+            </span>
+            <button onclick="replayStageVoice()"
+              class="toy-btn flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-xs font-bold border-b-2 border-emerald-700 shadow-sm min-h-[34px]">
+              <span id="replay-speaker-icon" class="w-3.5 h-3.5 inline-block"></span>
+              <span>ฟังซ้ำ</span>
+            </button>
+          </div>
+          <h2 id="stage-title" class="text-sm sm:text-base lg:text-lg font-bold text-slate-800 dark:text-amber-300 truncate">
+            น้ำยาฟักไข่มังกรสายไหม
+          </h2>
+          <p id="witch-speech-text" class="text-xs sm:text-sm text-slate-600 dark:text-slate-200 mt-0.5 leading-snug line-clamp-3 sm:line-clamp-none">
+            สวัสดีจ้า! มาช่วยพี่สาวปรุงน้ำยาเสกสัตว์เลี้ยงตัวแรกกันเถอะ!
+          </p>
+        </div>
+      </div>
+
+      <!-- เวทีหม้อต้มน้ำยาวิเศษ (ปรับความสูงพอเหมาะกับมือถือ/iPad ไม่บังปุ่มด้านล่าง) -->
+      <div class="bg-white dark:bg-cardNight rounded-3xl p-3 sm:p-4 lg:p-5 shadow-md border-2 border-indigo-200 dark:border-purple-500/40 flex flex-col items-center relative overflow-hidden">
+
+        <!-- แถบแสดงเป้าหมายสูตรน้ำยา -->
+        <div class="w-full bg-gradient-to-r from-amber-50 via-orange-50 to-pink-50 dark:from-slate-800/90 dark:to-indigo-950/90 rounded-2xl p-2.5 sm:p-3 border-2 border-amber-200 dark:border-indigo-500/40 mb-2.5 sm:mb-3">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs sm:text-sm font-extrabold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+              <span id="target-icon-box" class="w-4 h-4 inline-block shrink-0"></span>
+              <span>เป้าหมาย: <span id="target-pet-name">มังกรสายไหม</span></span>
+            </span>
+            <div id="target-pet-svg" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0"></div>
+          </div>
+          <p id="target-recipe-hint" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-medium leading-snug">
+            1. ใส่สตรอว์เบอร์รี  →  2. เติมนมสายรุ้ง  →  3. คนหม้อ 1 รอบ
+          </p>
+        </div>
+
+        <!-- พื้นที่แสดงสถานะของหม้อต้มวิเศษ -->
+        <div class="w-full flex items-center justify-center gap-2 mb-1 text-xs font-bold">
+          <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            สีน้ำยา:
+          </span>
+          <span id="cauldron-state-badge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200 border border-sky-300">
+            น้ำใสบริสุทธิ์
+          </span>
+        </div>
+
+        <!-- ตัวหม้อปรุงยาวิเศษ (Cauldron Stage) -->
+        <div class="relative w-full h-40 sm:h-48 lg:h-60 flex flex-col items-center justify-end pb-1 sm:pb-2">
+          <!-- จุดปล่อยวัตถุดิบลอยลงหม้อ (SVG) -->
+          <div id="flying-item-slot" class="absolute top-1 left-1/2 -translate-x-1/2 w-12 h-12 sm:w-14 sm:h-14 z-30 pointer-events-none"></div>
+
+          <!-- ฟองอากาศวิเศษลอยขึ้นจากหม้อ -->
+          <div id="bubbles-layer" class="absolute bottom-20 sm:bottom-24 w-40 h-20 pointer-events-none"></div>
+
+          <!-- ตัวหม้อต้มเวทมนตร์ SVG -->
+          <div id="cauldron-body" class="relative w-40 sm:w-48 lg:w-56 h-32 sm:h-38 lg:h-44 flex items-center justify-center transition-transform">
+            <svg viewBox="0 0 220 180" class="w-full h-full drop-shadow-xl">
+              <ellipse id="cauldron-glow" cx="110" cy="65" rx="85" ry="26" fill="#38BDF8" opacity="0.35"/>
+              <path d="M55,145 L45,172 L65,172 L72,148 Z" fill="#1E1B4B"/>
+              <path d="M165,145 L175,172 L155,172 L148,148 Z" fill="#1E1B4B"/>
+              <path d="M32,62 C25,125 55,158 110,158 C165,158 195,125 188,62 Z" fill="#312E81"/>
+              <path d="M48,78 C45,112 58,132 76,140" fill="none" stroke="#6366F1" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+              <ellipse cx="110" cy="62" rx="82" ry="20" fill="#1E1B4B"/>
+              <ellipse id="cauldron-liquid" cx="110" cy="62" rx="72" ry="14" fill="#38BDF8" class="transition-colors duration-500"/>
+              <!-- ดาวประกายเวทมนตร์บนตัวหม้อ -->
+              <polygon points="110,92 114,104 126,108 114,112 110,124 106,112 94,108 106,104" fill="#FACC15"/>
+              <polygon points="86,104 88,110 94,112 88,114 86,120 84,114 78,112 84,110" fill="#FDE047"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- แถบแสดงส่วนผสมที่ใส่ลงไปในหม้อแล้ว -->
+        <div class="w-full mt-1 bg-slate-50 dark:bg-slate-900/70 rounded-2xl p-2 sm:p-2.5 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">ในหม้อมี:</span>
+          <div id="pot-contents-display" class="flex items-center gap-1.5 overflow-x-auto nice-scroll min-h-[26px] flex-1">
+            <span class="text-xs text-slate-400">ยังว่างเปล่า...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ฝั่งขวา/ด้านล่าง: แผงสร้างอัลกอริทึมสูตรน้ำยา (7 คอลัมน์บน iPad, 6 คอลัมน์บนจอใหญ่ อยู่ในระยะนิ้วโป้งกดง่าย) -->
+    <section class="md:col-span-7 lg:col-span-6 flex flex-col gap-2.5 sm:gap-3">
+
+      <!-- 1. ชั้นวางวัตถุดิบและเวทมนตร์ (ปุ่มใหญ่ >= 48px แตะง่ายบน iPhone/iPad) -->
+      <div class="bg-white dark:bg-cardNight rounded-3xl p-3 sm:p-4 shadow-md border-2 border-sky-200 dark:border-purple-500/40">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm sm:text-base lg:text-lg font-bold text-indigo-900 dark:text-sky-300 flex items-center gap-2">
+            <span id="palette-header-icon" class="w-5 h-5 inline-block"></span>
+            <span>ชั้นวัตถุดิบและคาถา</span>
+          </h3>
+          <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">แตะเพื่อใส่ลงรางสูตร</span>
+        </div>
+
+        <div id="palette-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <!-- ปุ่มวัตถุดิบและคาถาจะถูกสร้างตามด่านอัตโนมัติ -->
+        </div>
+      </div>
+
+      <!-- 2. รางสูตรเวทมนตร์ -->
+      <div class="bg-white dark:bg-cardNight rounded-3xl p-3 sm:p-4 shadow-md border-2 border-emerald-200 dark:border-purple-500/40 flex flex-col">
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="text-sm sm:text-base lg:text-lg font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5 sm:gap-2">
+            <span id="workspace-header-icon" class="w-5 h-5 inline-block"></span>
+            <span>รางสูตรน้ำยาของหนู</span>
+            <span id="recipe-counter" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">
+              0 / 8
+            </span>
+          </h3>
+
+          <button id="btn-clear-recipe" onclick="clearRecipe()"
+            class="toy-btn flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 border-b-2 border-rose-300 dark:bg-rose-900/50 dark:text-rose-200 dark:border-rose-700">
+            <span id="trash-icon-box" class="w-3.5 h-3.5 inline-block"></span>
+            <span>เททิ้ง</span>
+          </button>
+        </div>
+
+        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mb-2">
+          เรียงลำดับจากข้อ 1 ลงมา (แตะที่ป้ายคำสั่งเพื่อนำออกได้)
+        </p>
+
+        <div id="recipe-workspace"
+          class="nice-scroll min-h-[140px] sm:min-h-[165px] max-h-[215px] sm:max-h-[245px] overflow-y-auto p-2.5 sm:p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border-2 border-dashed border-purple-300 dark:border-purple-700/70 flex flex-col gap-2">
+          <!-- รายการขั้นตอนอัลกอริทึมจะแสดงที่นี่ -->
+        </div>
+
+        <div class="mt-3 sm:mt-4 flex gap-2.5">
+          <button id="btn-brew" onclick="brewPotion()"
+            class="toy-btn flex-1 py-3.5 sm:py-4 px-5 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-600 text-white font-extrabold text-base sm:text-lg border-b-4 border-indigo-900 shadow-lg flex items-center justify-center gap-2 min-h-[54px]">
+            <span id="wand-icon-box" class="w-6 h-6 inline-block"></span>
+            <span>เริ่มปรุงน้ำยาวิเศษ!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       หน้าต่างฟักไข่สำเร็จ (Hatch Success Modal)
+       ========================================================================= -->
+  <div id="success-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-cardNight rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-amber-300 dark:border-purple-500">
+      <div class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-2">
+        เสกสัตว์เลี้ยงสำเร็จแล้ว!
+      </div>
+      <div id="hatched-pet-svg" class="w-28 h-28 mx-auto my-2 animate-float"></div>
+      <h2 id="hatched-pet-name" class="text-2xl sm:text-3xl font-extrabold text-purple-900 dark:text-amber-300">
+        มังกรสายไหม
+      </h2>
+      <p id="hatched-pet-desc" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 mb-5 leading-relaxed">
+        น้องมังกรตัวนุ่มฟูที่พ่นลมหายใจเป็นขนมสายไหมแสนหวาน!
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="closeSuccessModal(false)"
+          class="toy-btn py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold border-b-4 border-slate-300 dark:border-slate-700">
+          ปรุงสูตรนี้อีกครั้ง
+        </button>
+        <button id="btn-next-recipe" onclick="closeSuccessModal(true)"
+          class="toy-btn py-3 px-6 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-extrabold text-base border-b-4 border-orange-700 shadow-md">
+          ทำสูตรถัดไป
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       หน้าต่างใบประกาศนียบัตรเมื่อจบครบทั้ง 6 สูตร (Certificate Modal)
+       ========================================================================= -->
+  <div id="certificate-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="bg-gradient-to-b from-amber-50 via-white to-amber-50 dark:from-slate-900 dark:via-cardNight dark:to-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-400 relative my-auto">
+      <div id="cert-trophy-svg" class="w-20 h-20 mx-auto mb-2 animate-float"></div>
+      <div class="text-xs font-extrabold tracking-widest uppercase text-amber-600 dark:text-amber-400">
+        เกียรติบัตรนักคิดอัลกอริทึมตัวน้อย
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950 dark:text-white mt-1">
+        ขอมอบเกียรติบัตรฉบับนี้ให้แก่
+      </h2>
+
+      <div class="my-4 py-3 px-4 rounded-2xl bg-purple-100/80 dark:bg-purple-900/50 border-2 border-purple-300 dark:border-purple-600">
+        <div id="cert-student-name" class="text-xl sm:text-2xl font-extrabold text-purple-900 dark:text-amber-300">
+          ชื่อนักเรียน
+        </div>
+        <div id="cert-student-info" class="text-sm sm:text-base font-bold text-slate-700 dark:text-slate-200 mt-1">
+          ชั้น ป.1 • เลขที่ 1
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+        ได้ผ่านภารกิจฝึกทักษะการคิดเชิงคำนวณและอัลกอริทึม (ลำดับขั้นตอน การทำซ้ำ เงื่อนไข และการแก้ไขข้อผิดพลาด) ครบทั้ง 6 สูตร และสะสมสัตว์เลี้ยงวิเศษได้ครบทุกตัว!
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="closeCertificateModal()"
+          class="toy-btn py-3 px-5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold border-b-4 border-slate-400 dark:border-slate-700">
+          กลับสู่ห้องทดลอง
+        </button>
+        <button onclick="switchStudentPlayer()"
+          class="toy-btn py-3 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold border-b-4 border-teal-800 shadow-md">
+          ลงทะเบียนนักเรียนคนถัดไป
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       หน้าต่างสมุดสะสมสัตว์เลี้ยง (Pet Collection Modal)
+       ========================================================================= -->
+  <div id="petbook-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-cardNight rounded-3xl max-w-lg w-full p-6 shadow-2xl border-4 border-amber-300 dark:border-purple-500">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-purple-900 dark:text-amber-300 flex items-center gap-2">
+          <span id="modal-book-icon" class="w-6 h-6 inline-block"></span>
+          <span>สมุดภาพสัตว์เลี้ยงวิเศษ</span>
+        </h2>
+        <button onclick="closePetBook()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">X</button>
+      </div>
+      <div id="petbook-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">
+        <!-- การ์ดสัตว์เลี้ยง 6 ตัว (100% SVG) -->
+      </div>
+      <p class="text-xs text-center text-slate-500 dark:text-slate-400">
+        ปรุงน้ำยาให้สำเร็จครบทุกสูตร เพื่อปลดล็อกสัตว์เลี้ยงในฝันทั้งหมดนะจ๊ะ!
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       หน้าต่างเลือกสูตร/ด่าน (Stage Modal)
+       ========================================================================= -->
+  <div id="stage-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-cardNight rounded-3xl max-w-lg w-full p-6 shadow-2xl border-4 border-purple-300 dark:border-purple-500">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-purple-900 dark:text-amber-300 flex items-center gap-2">
+          <span id="modal-scroll-icon" class="w-6 h-6 inline-block"></span>
+          <span>เลือกตำราปรุงน้ำยา</span>
+        </h2>
+        <button onclick="closeStageSelector()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">X</button>
+      </div>
+      <div id="stage-list-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- รายการสูตร 1-6 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. คลังภาพวาดเวกเตอร์ SVG แบบ 100% (แทนที่อิโมจิทั้งหมด แก้ปัญหาสี่เหลี่ยม 100%)
+       ========================================================================= */
+    const SVG_ART = {
+      // ไอคอน UI ทั่วไป
+      sparkle: `<svg viewBox="0 0 32 32" class="w-full h-full"><polygon points="16,2 19,12 29,15 19,18 16,28 13,18 3,15 13,12" fill="#FACC15"/><circle cx="25" cy="7" r="2.2" fill="#F472B6"/></svg>`,
+      play: `<svg viewBox="0 0 32 32" class="w-full h-full"><circle cx="16" cy="16" r="14" fill="#FFFFFF" opacity="0.25"/><polygon points="12,9 24,16 12,23" fill="#FFFFFF"/></svg>`,
+      check: `<svg viewBox="0 0 32 32" class="w-full h-full"><circle cx="16" cy="16" r="14" fill="#FFFFFF" opacity="0.25"/><path d="M9,16.5 L14,21.5 L23,11" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      potionLogo: `<svg viewBox="0 0 40 40" class="w-full h-full"><rect x="16" y="4" width="8" height="6" rx="2" fill="#FDE68A"/><path d="M14,10 L26,10 L32,22 C35,29 29,36 20,36 C11,36 5,29 8,22 Z" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2.5"/><path d="M9,24 C14,21 26,27 31,24 C32,30 27,34 20,34 C13,34 8,30 9,24 Z" fill="#F472B6"/><circle cx="17" cy="28" r="2" fill="#FFFFFF"/><circle cx="23" cy="25" r="1.5" fill="#FFFFFF"/></svg>`,
+      book: `<svg viewBox="0 0 32 32" class="w-full h-full"><rect x="5" y="4" width="22" height="24" rx="4" fill="#F59E0B"/><rect x="8" y="4" width="3" height="24" fill="#B45309"/><polygon points="18,10 20,14 24,15 20,16 18,20 16,16 12,15 16,14" fill="#FEF08A"/></svg>`,
+      scroll: `<svg viewBox="0 0 32 32" class="w-full h-full"><rect x="7" y="5" width="18" height="22" rx="3" fill="#FDE68A" stroke="#D97706" stroke-width="2"/><line x1="11" y1="11" x2="21" y2="11" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"/><line x1="11" y1="16" x2="21" y2="16" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"/><line x1="11" y1="21" x2="17" y2="21" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      basket: `<svg viewBox="0 0 32 32" class="w-full h-full"><path d="M5,14 L27,14 L24,27 L8,27 Z" fill="#D97706"/><path d="M10,14 C10,7 22,7 22,14" fill="none" stroke="#92400E" stroke-width="2.5"/><circle cx="13" cy="13" r="3.5" fill="#F43F5E"/><circle cx="19" cy="13" r="3.5" fill="#6366F1"/></svg>`,
+      trash: `<svg viewBox="0 0 32 32" class="w-full h-full"><rect x="8" y="10" width="16" height="18" rx="3" fill="#E11D48"/><rect x="6" y="6" width="20" height="3.5" rx="1.5" fill="#BE123C"/><line x1="13" y1="14" x2="13" y2="24" stroke="#FFE4E6" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="14" x2="19" y2="24" stroke="#FFE4E6" stroke-width="2" stroke-linecap="round"/></svg>`,
+      wand: `<svg viewBox="0 0 32 32" class="w-full h-full"><line x1="6" y1="26" x2="22" y2="10" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/><polygon points="23,3 25,8 30,9 25,11 23,16 21,11 16,9 21,8" fill="#FACC15"/></svg>`,
+      target: `<svg viewBox="0 0 32 32" class="w-full h-full"><circle cx="16" cy="16" r="13" fill="#EF4444"/><circle cx="16" cy="16" r="8.5" fill="#FFFFFF"/><circle cx="16" cy="16" r="4" fill="#EF4444"/></svg>`,
+      speaker: `<svg viewBox="0 0 32 32" class="w-full h-full"><polygon points="6,12 12,12 19,6 19,26 12,20 6,20" fill="currentColor"/><path d="M23,11 C25.5,13.5 25.5,18.5 23,21" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      musicOn: `<svg viewBox="0 0 32 32" class="w-full h-full"><path d="M12,23 L12,8 L25,5 L25,20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="23" r="4" fill="currentColor"/><circle cx="22" cy="20" r="4" fill="currentColor"/></svg>`,
+      musicOff: `<svg viewBox="0 0 32 32" class="w-full h-full"><path d="M12,23 L12,8 L25,5 L25,20" fill="none" stroke="currentColor" stroke-width="2.5" opacity="0.5"/><line x1="5" y1="5" x2="27" y2="27" stroke="#E11D48" stroke-width="3" stroke-linecap="round"/></svg>`,
+      voiceOn: `<svg viewBox="0 0 32 32" class="w-full h-full"><circle cx="16" cy="11" r="6" fill="currentColor"/><path d="M6,27 C6,21 26,21 26,27" fill="currentColor"/></svg>`,
+      voiceOff: `<svg viewBox="0 0 32 32" class="w-full h-full"><circle cx="16" cy="11" r="6" fill="currentColor" opacity="0.5"/><path d="M6,27 C6,21 26,21 26,27" fill="currentColor" opacity="0.5"/><line x1="5" y1="5" x2="27" y2="27" stroke="#E11D48" stroke-width="3" stroke-linecap="round"/></svg>`,
+      moon: `<svg viewBox="0 0 32 32" class="w-full h-full"><path d="M21,25 C13,25 7,19 7,11 C7,8.5 7.8,6.2 9,4.3 C5.5,6.3 3,10.2 3,14.7 C3,21.5 8.5,27 15.3,27 C19.8,27 23.7,24.5 25.7,21 C24.2,23.4 22.7,25 21,25 Z" fill="currentColor"/></svg>`,
+      sun: `<svg viewBox="0 0 32 32" class="w-full h-full"><circle cx="16" cy="16" r="7" fill="currentColor"/><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="16" y1="3" x2="16" y2="6"/><line x1="16" y1="26" x2="16" y2="29"/><line x1="3" y1="16" x2="6" y2="16"/><line x1="26" y1="16" x2="29" y2="16"/><line x1="6.8" y1="6.8" x2="9" y2="9"/><line x1="23" y1="23" x2="25.2" y2="25.2"/><line x1="25.2" y1="6.8" x2="23" y2="9"/><line x1="9" y1="23" x2="6.8" y2="25.2"/></g></svg>`,
+      trophy: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M22,16 L58,16 L54,42 C52,50 28,50 26,42 Z" fill="#FACC15" stroke="#D97706" stroke-width="3"/><path d="M22,22 C12,22 12,36 24,36" fill="none" stroke="#F59E0B" stroke-width="4"/><path d="M58,22 C68,22 68,36 56,36" fill="none" stroke="#F59E0B" stroke-width="4"/><rect x="35" y="47" width="10" height="13" fill="#D97706"/><rect x="24" y="60" width="32" height="8" rx="3" fill="#92400E"/><polygon points="40,22 43,29 50,30 44,35 46,42 40,38 34,42 36,35 30,30 37,29" fill="#FEF08A"/></svg>`,
+
+      // วัตถุดิบและคาถา (Custom SVG 100%)
+      BERRY: `<svg viewBox="0 0 48 48" class="w-full h-full"><path d="M24,13 C13,13 10,23 14,32 C17,39 22,43 24,43 C26,43 31,39 34,32 C38,23 35,13 24,13 Z" fill="#F43F5E" stroke="#9F1239" stroke-width="2.5"/><path d="M16,14 L24,9 L32,14 L27,17 L24,13 L21,17 Z" fill="#22C55E"/><circle cx="20" cy="23" r="1.5" fill="#FDE047"/><circle cx="28" cy="23" r="1.5" fill="#FDE047"/><circle cx="24" cy="30" r="1.5" fill="#FDE047"/><circle cx="19" cy="33" r="1.3" fill="#FDE047"/><circle cx="29" cy="33" r="1.3" fill="#FDE047"/></svg>`,
+      MILK: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect x="14" y="16" width="20" height="26" rx="4" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/><polygon points="14,16 20,9 28,9 34,16" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/><rect x="19" y="6" width="10" height="4" rx="1.5" fill="#38BDF8"/><path d="M16,27 Q24,23 32,27 L32,39 Q24,41 16,39 Z" fill="#7DD3FC" opacity="0.65"/></svg>`,
+      BLUEBERRY: `<svg viewBox="0 0 48 48" class="w-full h-full"><circle cx="21" cy="27" r="12" fill="#4F46E5" stroke="#312E81" stroke-width="2.5"/><circle cx="31" cy="21" r="9" fill="#6366F1" stroke="#312E81" stroke-width="2.2"/><polygon points="21,14 23,17 26,16 24,19 21,18 18,19 16,16 19,17" fill="#A5B4FC"/><circle cx="17" cy="24" r="2.2" fill="#C7D2FE" opacity="0.7"/></svg>`,
+      STIR: `<svg viewBox="0 0 48 48" class="w-full h-full"><line x1="34" y1="8" x2="18" y2="28" stroke="#D97706" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="15" cy="32" rx="7" ry="5" transform="rotate(-35 15 32)" fill="#FBBF24" stroke="#B45309" stroke-width="2"/><path d="M10,39 C18,43 32,41 38,35" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4"/></svg>`,
+      LOOP3: `<svg viewBox="0 0 48 48" class="w-full h-full"><path d="M14,18 A12,12 0 1,1 14,32" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/><polygon points="14,11 21,18 12,21" fill="#FFFFFF"/><text x="24" y="29" text-anchor="middle" font-size="14" font-weight="900" fill="#FEF08A">x3</text></svg>`,
+      IF_PURPLE_STAR: `<svg viewBox="0 0 48 48" class="w-full h-full"><polygon points="24,5 29,17 42,18 32,27 35,40 24,33 13,40 16,27 6,18 19,17" fill="#FACC15" stroke="#CA8A04" stroke-width="2.2"/><circle cx="24" cy="24" r="4" fill="#FFFFFF"/></svg>`,
+
+      // สัตว์เลี้ยงแฟนตาซีทั้ง 6 ตัว + ไข่ปริศนา (Custom SVG 100%)
+      EGG_MYSTERY: `<svg viewBox="0 0 80 80" class="w-full h-full"><ellipse cx="40" cy="44" rx="22" ry="28" fill="#E2E8F0" stroke="#94A3B8" stroke-width="3"/><text x="40" y="51" text-anchor="middle" font-size="24" font-weight="800" fill="#64748B">?</text></svg>`,
+      PET_1: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M18,46 C8,38 12,26 22,32" fill="#F9A8D4" stroke="#DB2777" stroke-width="2.5"/><path d="M62,46 C72,38 68,26 58,32" fill="#F9A8D4" stroke="#DB2777" stroke-width="2.5"/><polygon points="28,22 24,10 35,18" fill="#FACC15"/><polygon points="52,22 56,10 45,18" fill="#FACC15"/><circle cx="40" cy="44" r="22" fill="#F472B6" stroke="#BE185D" stroke-width="3"/><ellipse cx="40" cy="51" rx="13" ry="9" fill="#FCE7F3"/><circle cx="32" cy="40" r="3.5" fill="#1E293B"/><circle cx="48" cy="40" r="3.5" fill="#1E293B"/><circle cx="31" cy="39" r="1.2" fill="#FFF"/><circle cx="47" cy="39" r="1.2" fill="#FFF"/><path d="M36,52 Q40,56 44,52" fill="none" stroke="#BE185D" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      PET_2: `<svg viewBox="0 0 80 80" class="w-full h-full"><polygon points="40,6 35,24 45,24" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/><polygon points="22,28 18,14 32,22" fill="#F3E8FF" stroke="#7E22CE" stroke-width="2.5"/><polygon points="58,28 62,14 48,22" fill="#F3E8FF" stroke="#7E22CE" stroke-width="2.5"/><circle cx="40" cy="46" r="22" fill="#FFFFFF" stroke="#9333EA" stroke-width="3"/><circle cx="32" cy="43" r="3.5" fill="#1E293B"/><circle cx="48" cy="43" r="3.5" fill="#1E293B"/><ellipse cx="26" cy="49" rx="4" ry="2.5" fill="#F472B6"/><ellipse cx="54" cy="49" rx="4" ry="2.5" fill="#F472B6"/><path d="M36,51 Q40,55 44,51" fill="none" stroke="#7E22CE" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      PET_3: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M16,58 C16,32 26,20 40,20 C54,20 64,32 64,58 C64,64 16,64 16,58 Z" fill="#FBBF24" stroke="#B45309" stroke-width="3"/><path d="M23,28 C28,20 52,20 57,28 C52,33 46,29 40,33 C34,29 28,33 23,28 Z" fill="#78350F"/><circle cx="32" cy="45" r="3.5" fill="#1E293B"/><circle cx="48" cy="45" r="3.5" fill="#1E293B"/><path d="M36,50 Q40,54 44,50" fill="none" stroke="#92400E" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      PET_4: `<svg viewBox="0 0 80 80" class="w-full h-full"><ellipse cx="40" cy="45" rx="23" ry="24" fill="#4338CA" stroke="#1E1B4B" stroke-width="3"/><circle cx="31" cy="41" r="8" fill="#FEF08A"/><circle cx="49" cy="41" r="8" fill="#FEF08A"/><circle cx="31" cy="41" r="4" fill="#1E1B4B"/><circle cx="49" cy="41" r="4" fill="#1E1B4B"/><polygon points="37,47 43,47 40,53" fill="#F59E0B"/><polygon points="24,23 20,14 31,20" fill="#4338CA"/><polygon points="56,23 60,14 49,20" fill="#4338CA"/></svg>`,
+      PET_5: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M55,55 C72,52 74,34 62,36" fill="none" stroke="#FB923C" stroke-width="9" stroke-linecap="round"/><polygon points="22,30 18,12 34,22" fill="#F97316" stroke="#9A3412" stroke-width="2.5"/><polygon points="58,30 62,12 46,22" fill="#F97316" stroke="#9A3412" stroke-width="2.5"/><circle cx="40" cy="45" r="21" fill="#FB923C" stroke="#9A3412" stroke-width="3"/><path d="M21,46 Q40,54 59,46 Q55,64 40,65 Q25,64 21,46 Z" fill="#FFF7ED"/><circle cx="32" cy="42" r="3.5" fill="#1E293B"/><circle cx="48" cy="42" r="3.5" fill="#1E293B"/><circle cx="40" cy="49" r="2.5" fill="#1E293B"/></svg>`,
+      PET_6: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="16" cy="50" r="8" fill="#34D399" stroke="#065F46" stroke-width="2.5"/><circle cx="14" cy="48" r="2" fill="#1E293B"/><rect x="26" y="56" width="8" height="10" rx="3" fill="#10B981"/><rect x="48" y="56" width="8" height="10" rx="3" fill="#10B981"/><path d="M20,52 C20,26 62,26 62,52 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="3"/><polygon points="41,30 48,40 41,50 34,40" fill="#E879F9" opacity="0.8"/></svg>`,
+      TITLE_HERO: `<svg viewBox="0 0 180 140" class="w-full h-full"><ellipse cx="90" cy="122" rx="68" ry="12" fill="#000000" opacity="0.15"/><path d="M48,108 C45,75 65,62 90,62 C115,62 135,75 132,108 Z" fill="#312E81"/><ellipse cx="90" cy="62" rx="44" ry="11" fill="#1E1B4B"/><ellipse cx="90" cy="62" rx="38" ry="7.5" fill="#F472B6"/><polygon points="90,22 95,36 109,38 95,42 90,56 85,42 71,38 85,36" fill="#FACC15"/><circle cx="42" cy="88" r="18" fill="#F472B6" stroke="#BE185D" stroke-width="2.5"/><circle cx="37" cy="85" r="2.5" fill="#1E293B"/><circle cx="47" cy="85" r="2.5" fill="#1E293B"/><circle cx="138" cy="88" r="18" fill="#FFFFFF" stroke="#7E22CE" stroke-width="2.5"/><polygon points="138,58 134,71 142,71" fill="#FACC15"/><circle cx="133" cy="86" r="2.5" fill="#1E293B"/><circle cx="143" cy="86" r="2.5" fill="#1E293B"/></svg>`
+    };
+
+    /* =========================================================================
+       2. คลังบัตรคำสั่ง (วัตถุดิบ + คาถา Loop + เงื่อนไข If-Else)
+       ========================================================================= */
+    const BLOCK_TYPES = {
+      BERRY: {
+        id: 'BERRY',
+        category: 'action',
+        label: 'ใส่สตรอว์เบอร์รี',
+        sub: 'ทำให้น้ำยาเป็นสีชมพู',
+        colorClass: 'from-rose-400 to-pink-500 border-pink-700',
+        liquidColor: '#F472B6',
+        stateText: 'น้ำยาสีชมพูหอมหวาน'
+      },
+      MILK: {
+        id: 'MILK',
+        category: 'action',
+        label: 'เติมนมสายรุ้ง',
+        sub: 'เพิ่มความนุ่มฟู',
+        colorClass: 'from-sky-400 to-blue-500 border-blue-700',
+        liquidColor: '#BAE6FD',
+        stateText: 'น้ำยานมฟองนุ่ม'
+      },
+      BLUEBERRY: {
+        id: 'BLUEBERRY',
+        category: 'action',
+        label: 'ใส่บลูเบอร์รี',
+        sub: 'ทำให้น้ำยาเป็นสีม่วง',
+        colorClass: 'from-indigo-400 to-purple-600 border-purple-800',
+        liquidColor: '#A855F7',
+        stateText: 'น้ำยาสีม่วงเรืองแสง'
+      },
+      STIR: {
+        id: 'STIR',
+        category: 'action',
+        label: 'คนหม้อ 1 รอบ',
+        sub: 'ผสมส่วนผสมให้เข้ากัน',
+        colorClass: 'from-emerald-400 to-teal-500 border-teal-700'
+      },
+      LOOP3: {
+        id: 'LOOP3',
+        category: 'loop',
+        label: 'ทำซ้ำ 3 รอบ',
+        sub: 'ทำคำสั่งถัดไป 3 ครั้ง',
+        colorClass: 'from-amber-400 to-orange-500 border-orange-700'
+      },
+      IF_PURPLE_STAR: {
+        id: 'IF_PURPLE_STAR',
+        category: 'condition',
+        label: 'ถ้าสีม่วง -> ใส่ผงดาว',
+        sub: 'เงื่อนไขเวทมนตร์ (If)',
+        colorClass: 'from-fuchsia-500 to-purple-700 border-purple-900'
+      }
+    };
+
+    /* =========================================================================
+       3. ข้อมูลทั้ง 6 สูตร (สอน Sequence -> Loop -> Condition -> Debugging)
+       ========================================================================= */
+    const STAGES = [
+      {
+        id: 1,
+        grade: 'ป.1 - ป.2',
+        concept: 'ลำดับขั้นตอน (Sequence)',
+        title: 'น้ำยาฟักไข่มังกรสายไหม',
+        petName: 'มังกรสายไหม',
+        petArtKey: 'PET_1',
+        petDesc: 'น้องมังกรตัวนุ่มฟูที่พ่นลมหายใจเป็นขนมสายไหมสีชมพูแสนอร่อย!',
+        recipeHint: '1. ใส่สตรอว์เบอร์รี  ->  2. เติมนมสายรุ้ง  ->  3. คนหม้อ 1 รอบ',
+        voiceLines: [
+          'ยินดีต้อนรับสู่สูตรที่ 1 จ้า',
+          'เราจะมาเสกน้องมังกรสายไหมกัน',
+          'ให้หนูเรียงคำสั่งตามลำดับนี้นะ',
+          'ใส่สตรอว์เบอร์รี เติมนมสายรุ้ง แล้วคนหม้อ 1 รอบจ้า'
+        ],
+        availableBlocks: ['BERRY', 'MILK', 'STIR'],
+        maxBlocks: 5,
+        initialRecipe: [],
+        validate: (steps) => {
+          return steps.length === 3 &&
+                 steps[0] === 'BERRY' &&
+                 steps[1] === 'MILK' &&
+                 steps[2] === 'STIR';
+        },
+        wrongHint: 'ลองดูลำดับเป้าหมายด้านบนนะจ๊ะ ต้องใส่สตรอว์เบอร์รี เติมนมสายรุ้ง แล้วคนหม้อ 1 รอบพอดีเลย!'
+      },
+      {
+        id: 2,
+        grade: 'ป.1 - ป.2',
+        concept: 'ลำดับที่แม่นยำ (Order Matters)',
+        title: 'น้ำยาปลุกแมวยูนิคอร์น',
+        petName: 'แมวยูนิคอร์น',
+        petArtKey: 'PET_2',
+        petDesc: 'น้องเหมียวมีเขาวิเศษสีทอง ชอบกระโดดบนก้อนเมฆสายรุ้ง!',
+        recipeHint: '1. ใส่บลูเบอร์รี  ->  2. คนหม้อ 1 รอบ  ->  3. เติมนมสายรุ้ง  ->  4. คนหม้อ 1 รอบ',
+        voiceLines: [
+          'สูตรที่ 2 น้ำยาปลุกแมวยูนิคอร์น',
+          'สูตรนี้ต้องคนหม้อสลับกับการใส่วัตถุดิบด้วยนะ',
+          'ดูป้ายเป้าหมายด้านบน แล้วเรียงให้ครบ 4 ขั้นตอนเลยจ้า'
+        ],
+        availableBlocks: ['BLUEBERRY', 'MILK', 'STIR', 'BERRY'],
+        maxBlocks: 6,
+        initialRecipe: [],
+        validate: (steps) => {
+          return steps.length === 4 &&
+                 steps[0] === 'BLUEBERRY' &&
+                 steps[1] === 'STIR' &&
+                 steps[2] === 'MILK' &&
+                 steps[3] === 'STIR';
+        },
+        wrongHint: 'เกือบถูกแล้วจ้า! ลองเช็กดูว่าใส่บลูเบอร์รี คนหม้อ เติมนมสายรุ้ง แล้วคนหม้ออีกทีครบหรือยังเอ่ย'
+      },
+      {
+        id: 3,
+        grade: 'ป.2 - ป.4',
+        concept: 'การทำซ้ำ (Loop x3)',
+        title: 'คาถาคนหม้อ 3 รอบเสกสไลม์พุดดิ้ง',
+        petName: 'สไลม์พุดดิ้งเด้งดึ๋ง',
+        petArtKey: 'PET_3',
+        petDesc: 'น้องสไลม์ตัวใสเด้งดึ๋ง กลิ่นคาราเมลหอมหวาน ชอบเต้นระบำ!',
+        recipeHint: '1. เติมนมสายรุ้ง  ->  2. ใช้ปุ่ม [ทำซ้ำ 3 รอบ]  ->  3. ตามด้วย [คนหม้อ 1 รอบ]',
+        voiceLines: [
+          'สูตรที่ 3 มาเรียนรู้คาถาทำซ้ำ 3 รอบกันเถอะ',
+          'แทนที่จะกดคนหม้อ 3 ปุ่มให้เมื่อยมือ',
+          'ให้หนูวางปุ่มทำซ้ำ 3 รอบ แล้วตามด้วยปุ่มคนหม้อ 1 รอบนะจ๊ะ'
+        ],
+        availableBlocks: ['MILK', 'BERRY', 'STIR', 'LOOP3'],
+        maxBlocks: 5,
+        initialRecipe: [],
+        validate: (steps, rawBlocks) => {
+          const usedLoop = rawBlocks.includes('LOOP3');
+          const correctExpanded = steps.length === 4 &&
+                 steps[0] === 'MILK' &&
+                 steps[1] === 'STIR' &&
+                 steps[2] === 'STIR' &&
+                 steps[3] === 'STIR';
+          return usedLoop && correctExpanded;
+        },
+        wrongHint: 'อย่าลืมใช้ปุ่มสีส้ม "ทำซ้ำ 3 รอบ" วางไว้หน้าปุ่ม "คนหม้อ 1 รอบ" นะจ๊ะ จะได้คนครบ 3 ครั้งพอดี!'
+      },
+      {
+        id: 4,
+        grade: 'ป.3 - ป.4',
+        concept: 'การทำซ้ำวัตถุดิบ (Ingredient Loop)',
+        title: 'น้ำยาเบอร์รีเข้มข้นเสกนกฮูกดวงดาว',
+        petName: 'นกฮูกดวงดาว',
+        petArtKey: 'PET_4',
+        petDesc: 'น้องนกฮูกตาโตที่มีปีกเป็นประกายระยิบระยับเหมือนท้องฟ้ายามค่ำคืน!',
+        recipeHint: 'ใส่บลูเบอร์รี 3 ลูก (ใช้ [ทำซ้ำ 3 รอบ] + [ใส่บลูเบอร์รี])  ->  แล้ว [คนหม้อ 1 รอบ]',
+        voiceLines: [
+          'สูตรที่ 4 น้ำยาเสกนกฮูกดวงดาว',
+          'สูตรนี้ต้องการบลูเบอร์รีถึง 3 ลูกเลยล่ะ',
+          'ลองใช้ปุ่มทำซ้ำ 3 รอบ คู่กับปุ่มใส่บลูเบอร์รี แล้วปิดท้ายด้วยคนหม้อนะ'
+        ],
+        availableBlocks: ['BLUEBERRY', 'MILK', 'STIR', 'LOOP3'],
+        maxBlocks: 5,
+        initialRecipe: [],
+        validate: (steps, rawBlocks) => {
+          return rawBlocks.includes('LOOP3') &&
+                 steps.length === 4 &&
+                 steps[0] === 'BLUEBERRY' &&
+                 steps[1] === 'BLUEBERRY' &&
+                 steps[2] === 'BLUEBERRY' &&
+                 steps[3] === 'STIR';
+        },
+        wrongHint: 'ลองวาง "ทำซ้ำ 3 รอบ" ตามด้วย "ใส่บลูเบอร์รี" เพื่อใส่บลูเบอร์รี 3 ลูก แล้วค่อย "คนหม้อ 1 รอบ" นะจ๊ะ'
+      },
+      {
+        id: 5,
+        grade: 'ป.4 - ป.6',
+        concept: 'เงื่อนไขเวทมนตร์ (If-Else Condition)',
+        title: 'เงื่อนไขลับเสกจิ้งจอกเก้าหางจิ๋ว',
+        petName: 'จิ้งจอกประกายดาว',
+        petArtKey: 'PET_5',
+        petDesc: 'น้องจิ้งจอกแสนฉลาด หางฟูฟ่องเรืองแสงได้เมื่อเจอคำสั่งเงื่อนไข!',
+        recipeHint: '1. ทำให้น้ำยาเป็นสีม่วง (ใส่บลูเบอร์รี)  ->  2. ใช้เงื่อนไข [ถ้าสีม่วง -> ใส่ผงดาว]  ->  3. คนหม้อ',
+        voiceLines: [
+          'สูตรที่ 5 มาลองใช้คาถาเงื่อนไขกันเถอะ',
+          'ผงดาววิเศษจะทำงานก็ต่อเมื่อน้ำยาในหม้อเป็นสีม่วงเท่านั้น',
+          'หนูต้องใส่บลูเบอร์รีก่อน แล้วค่อยใช้ปุ่ม ถ้าสีม่วง ให้ใส่ผงดาว นะจ๊ะ'
+        ],
+        availableBlocks: ['BERRY', 'BLUEBERRY', 'IF_PURPLE_STAR', 'STIR'],
+        maxBlocks: 5,
+        initialRecipe: [],
+        validate: (steps, rawBlocks, context) => {
+          return context.starActivated &&
+                 steps[steps.length - 1] === 'STIR';
+        },
+        wrongHint: 'ผงดาวจะใส่ได้ตอนน้ำยาเป็นสีม่วงเท่านั้นนะ! ลองใส่บลูเบอร์รีก่อน แล้วตามด้วยปุ่ม "ถ้าสีม่วง -> ใส่ผงดาว" และคนหม้อจ้า'
+      },
+      {
+        id: 6,
+        grade: 'ป.4 - ป.6',
+        concept: 'นักซ่อมสูตรยา (Debugging)',
+        title: 'ซ่อมสูตรยาผิดพลาดเสกเต่าคริสตัล',
+        petName: 'เต่าคริสตัลสายรุ้ง',
+        petArtKey: 'PET_6',
+        petDesc: 'น้องเต่ากระดองแก้วคริสตัล สัตว์เลี้ยงระดับตำนานของห้องทดลอง!',
+        recipeHint: 'สูตรในรางตอนนี้มีจุดผิดอยู่! เป้าหมายคือ: น้ำยาสีม่วง + ผงดาว + คนหม้อ 3 รอบ',
+        voiceLines: [
+          'สูตรสุดท้ายแล้วจ้า มีแม่มดฝึกหัดวางสูตรผิดไว้ในราง',
+          'เราต้องการน้ำยาสีม่วง ใส่ผงดาว แล้วคนหม้อ 3 รอบ',
+          'หนูช่วยกดลบปุ่มที่ผิดออก แล้วเรียงสูตรใหม่ให้ถูกต้องหน่อยนะ'
+        ],
+        availableBlocks: ['BERRY', 'BLUEBERRY', 'IF_PURPLE_STAR', 'LOOP3', 'STIR'],
+        maxBlocks: 6,
+        initialRecipe: ['BERRY', 'IF_PURPLE_STAR', 'STIR'],
+        validate: (steps, rawBlocks, context) => {
+          const stirCount = steps.filter(s => s === 'STIR').length;
+          return context.starActivated &&
+                 rawBlocks.includes('LOOP3') &&
+                 stirCount === 3 &&
+                 steps[steps.length - 1] === 'STIR';
+        },
+        wrongHint: 'สูตรเดิมใส่สตรอว์เบอร์รีทำให้น้ำยาเป็นสีชมพู ผงดาวเลยไม่ทำงาน! ลองเปลี่ยนเป็นบลูเบอร์รี แล้วใช้ทำซ้ำ 3 รอบกับคนหม้อนะจ๊ะ'
+      }
+    ];
+
+    /* =========================================================================
+       4. ตัวแปรสถานะของเกมและข้อมูลนักเรียน (Student Profile & Game State)
+       ========================================================================= */
+    let studentProfile = {
+      name: '',
+      number: '',
+      grade: ''
+    };
+
+    let currentStageIdx = 0;
+    let recipeBlocks = [];
+    let isBrewing = false;
+    let unlockedPets = new Set();
+
+    let isMusicOn = true;
+    let isVoiceOn = true;
+    let voiceVolume = 0.40; // ตั้งค่าเริ่มต้นที่ 40% นุ่มนวลไม่ดังแสบหู
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let selectedThaiVoice = null;
+
+    /* =========================================================================
+       5. ระบบจัดการหน้าแรกและการลงทะเบียนนักเรียน (บังคับกรอก ชื่อ เลขที่ ชั้นเรียน)
+       ========================================================================= */
+    function initStaticSVGs() {
+      document.getElementById('title-sparkle-icon').innerHTML = SVG_ART.sparkle;
+      document.getElementById('title-hero-art').innerHTML = SVG_ART.TITLE_HERO;
+      document.getElementById('title-play-icon').innerHTML = SVG_ART.play;
+      document.getElementById('reg-badge-icon').innerHTML = SVG_ART.potionLogo;
+      document.getElementById('reg-submit-icon').innerHTML = SVG_ART.check;
+
+      document.getElementById('header-logo-svg').innerHTML = SVG_ART.potionLogo;
+      document.getElementById('nav-book-icon').innerHTML = SVG_ART.book;
+      document.getElementById('nav-scroll-icon').innerHTML = SVG_ART.scroll;
+      document.getElementById('music-icon-box').innerHTML = SVG_ART.musicOn;
+      document.getElementById('voice-icon-box').innerHTML = SVG_ART.voiceOn;
+      document.getElementById('theme-icon-box').innerHTML = SVG_ART.moon;
+
+      document.getElementById('replay-speaker-icon').innerHTML = SVG_ART.speaker;
+      document.getElementById('target-icon-box').innerHTML = SVG_ART.target;
+      document.getElementById('palette-header-icon').innerHTML = SVG_ART.basket;
+      document.getElementById('workspace-header-icon').innerHTML = SVG_ART.scroll;
+      document.getElementById('trash-icon-box').innerHTML = SVG_ART.trash;
+      document.getElementById('wand-icon-box').innerHTML = SVG_ART.wand;
+      document.getElementById('modal-book-icon').innerHTML = SVG_ART.book;
+      document.getElementById('modal-scroll-icon').innerHTML = SVG_ART.scroll;
+      document.getElementById('cert-trophy-svg').innerHTML = SVG_ART.trophy;
+    }
+
+    // กดจากหน้าแรก -> ไปหน้าบังคับกรอกข้อมูลนักเรียน
+    function openRegistrationScreen() {
+      initAudio();
+      SFX.click();
+      document.getElementById('title-screen').classList.add('hidden');
+      const regScreen = document.getElementById('registration-screen');
+      regScreen.classList.remove('hidden');
+      regScreen.classList.add('flex');
+
+      speakSmoothThai(['สวัสดีจ้า ก่อนเข้าห้องทดลอง หนูช่วยพิมพ์ชื่อ เลขที่ และเลือกระดับชั้นของหนูก่อนนะจ๊ะ']);
+      setTimeout(() => {
+        document.getElementById('input-student-name').focus();
+      }, 150);
+    }
+
+    // เลือกระดับชั้น ป.1 - ป.6
+    function selectGrade(gradeText) {
+      initAudio();
+      SFX.click();
+      studentProfile.grade = gradeText;
+
+      document.querySelectorAll('.grade-btn').forEach(btn => {
+        if (btn.dataset.grade === gradeText) {
+          btn.className = 'grade-btn toy-btn py-2.5 px-3 rounded-2xl border-2 border-amber-500 bg-amber-300 text-amber-950 font-extrabold text-base shadow-sm';
+        } else {
+          btn.className = 'grade-btn toy-btn py-2.5 px-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-base text-slate-700 dark:text-slate-200';
+        }
+      });
+    }
+
+    // ตรวจสอบความถูกต้องและยืนยันเข้าเล่นเกม (ห้ามเว้นว่าง)
+    function submitStudentRegistration(event) {
+      event.preventDefault();
+      initAudio();
+
+      const nameVal = document.getElementById('input-student-name').value.trim();
+      const numRaw = document.getElementById('input-student-number').value.trim();
+      const numVal = parseInt(numRaw, 10);
+      const errBox = document.getElementById('reg-error-msg');
+      const regCard = document.getElementById('reg-card');
+
+      if (!nameVal) {
+        showRegError('กรุณาพิมพ์ชื่อ - นามสกุลของหนูก่อนนะจ๊ะ', 'กรุณาพิมพ์ชื่อและนามสกุลของหนูก่อนนะจ๊ะ');
+        document.getElementById('input-student-name').focus();
+        return;
+      }
+
+      if (!numRaw || isNaN(numVal) || numVal < 1 || numVal > 60) {
+        showRegError('กรุณาพิมพ์เลขที่ให้ถูกต้อง (ตัวเลข 1 ถึง 60)', 'กรุณาพิมพ์เลขที่ของหนูด้วยนะจ๊ะ');
+        document.getElementById('input-student-number').focus();
+        return;
+      }
+
+      if (!studentProfile.grade) {
+        showRegError('กรุณากดเลือกระดับชั้น ป.1 ถึง ป.6 ด้วยนะจ๊ะ', 'กรุณากดเลือกระดับชั้นเรียนของหนูก่อนนะจ๊ะ');
+        return;
+      }
+
+      function showRegError(msgText, voiceText) {
+        errBox.textContent = msgText;
+        errBox.classList.remove('hidden');
+        SFX.oops();
+        regCard.classList.remove('animate-shake');
+        void regCard.offsetWidth;
+        regCard.classList.add('animate-shake');
+        speakSmoothThai([voiceText]);
+      }
+
+      // บันทึกข้อมูลนักเรียนสำเร็จ
+      errBox.classList.add('hidden');
+      studentProfile.name = nameVal;
+      studentProfile.number = numVal;
+
+      // อัปเดตป้ายชื่อนักเรียนบนแถบด้านบน
+      document.getElementById('student-hud-badge').textContent =
+        `${studentProfile.name} • ชั้น ${studentProfile.grade} • เลขที่ ${studentProfile.number}`;
+
+      // ปิดหน้าลงทะเบียนและเริ่มเข้าห้องทดลอง
+      const regScreen = document.getElementById('registration-screen');
+      regScreen.classList.add('hidden');
+      regScreen.classList.remove('flex');
+
+      SFX.fanfare();
+      startMusicLoop();
+      unlockedPets.clear();
+      document.getElementById('pet-count-badge').textContent = '0';
+      loadStage(0, true);
+    }
+
+    // เปลี่ยนผู้เล่นสำหรับนักเรียนคนถัดไป
+    function switchStudentPlayer() {
+      if (isBrewing) return;
+      initAudio();
+      SFX.click();
+      closeCertificateModal();
+      closePetBook();
+      closeStageSelector();
+
+      // รีเซ็ตฟอร์มให้พร้อมรับนักเรียนคนใหม่
+      studentProfile = { name: '', number: '', grade: '' };
+      document.getElementById('input-student-name').value = '';
+      document.getElementById('input-student-number').value = '';
+      document.getElementById('reg-error-msg').classList.add('hidden');
+      document.querySelectorAll('.grade-btn').forEach(btn => {
+        btn.className = 'grade-btn toy-btn py-2.5 px-3 rounded-2xl border-2 border-purple-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-base text-slate-700 dark:text-slate-200';
+      });
+
+      const regScreen = document.getElementById('registration-screen');
+      regScreen.classList.remove('hidden');
+      regScreen.classList.add('flex');
+      speakSmoothThai(['เชิญนักเรียนคนถัดไปลงทะเบียนชื่อ เลขที่ และระดับชั้นได้เลยจ้า']);
+    }
+
+    /* =========================================================================
+       6. ระบบเสียงพากย์ผู้หญิงภาษาไทยแบบเสียงเหมือนคนจริง (Natural / Neural Voice)
+       ========================================================================= */
+    function findBestThaiFemaleVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const thaiVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('th'));
+      if (thaiVoices.length === 0) return null;
+
+      // ให้คะแนนความเหมือนคนจริง (Neural / Natural / Online เสียงผู้หญิงภาษาไทย)
+      const scoreVoice = (v) => {
+        const name = v.name.toLowerCase();
+        let score = 0;
+        // เสียง AI ระดับเหมือนคนพูดจริงใน Edge / Chrome / iOS
+        if (name.includes('premwadee')) score += 100; // Microsoft Premwadee Online (Natural)
+        if (name.includes('natural')) score += 80;
+        if (name.includes('online')) score += 60;
+        if (name.includes('google')) score += 55;    // Google ภาษาไทย (เสียงผู้หญิงธรรมชาติ)
+        if (name.includes('kanya')) score += 50;     // Apple Kanya (iOS/macOS)
+        if (name.includes('female') || name.includes('woman')) score += 30;
+        // ลดคะแนนเสียงผู้ชายหรือเสียงหุ่นยนต์รุ่นเก่า
+        if (name.includes('niwat') || name.includes('male') || name.includes('pattara')) score -= 60;
+        if (!v.localService) score += 25; // เสียง Cloud มักเป็น Neural ที่ลื่นไหลกว่า
+        return score;
+      };
+
+      thaiVoices.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+      return thaiVoices[0];
+    }
+
+    function setWitchTalking(talking) {
+      const mouth = document.getElementById('witch-mouth');
+      if (!mouth) return;
+      if (talking) {
+        mouth.classList.add('witch-mouth-talking');
+      } else {
+        mouth.classList.remove('witch-mouth-talking');
+      }
+    }
+
+    function toggleVoice() {
+      cycleVoicePreset();
+    }
+
+    // อัปเดต UI ของปุ่มและแถบเลื่อนเสียงพูด
+    function updateVoiceControlUI() {
+      const iconBox = document.getElementById('voice-icon-box');
+      const labelEl = document.getElementById('voice-level-label');
+      const sliderEl = document.getElementById('voice-volume-slider');
+      const pct = Math.round(voiceVolume * 100);
+
+      if (sliderEl) sliderEl.value = pct;
+
+      if (!isVoiceOn || pct === 0) {
+        if (iconBox) iconBox.innerHTML = SVG_ART.voiceOff;
+        if (labelEl) labelEl.textContent = 'เสียง: ปิด';
+      } else {
+        if (iconBox) iconBox.innerHTML = SVG_ART.voiceOn;
+        if (labelEl) labelEl.textContent = `เสียง: ${pct}%`;
+      }
+    }
+
+    // แตะสลับระดับเสียงพูดบนมือถือ/แท็บเล็ต: 40% (เบา) -> 25% (นุ่มนวล) -> ปิดเสียง
+    function cycleVoicePreset() {
+      initAudio();
+      const pct = Math.round(voiceVolume * 100);
+      if (isVoiceOn && pct > 30) {
+        voiceVolume = 0.25;
+        isVoiceOn = true;
+        updateVoiceControlUI();
+        SFX.click();
+        speakSmoothThai(['ปรับเสียงพี่สาวเป็นระดับนุ่มนวลแล้วจ้า']);
+      } else if (isVoiceOn && pct > 0) {
+        isVoiceOn = false;
+        updateVoiceControlUI();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          setWitchTalking(false);
+        }
+      } else {
+        isVoiceOn = true;
+        voiceVolume = 0.40;
+        updateVoiceControlUI();
+        SFX.click();
+        speakSmoothThai(['เปิดเสียงพี่สาวแบบนุ่มนวลแล้วจ้า']);
+      }
+    }
+
+    // ปรับความดังจากแถบเลื่อน (จำกัดสูงสุด 75% เพื่อถนอมหูเด็ก)
+    function onVoiceSliderChange(valStr) {
+      const val = parseInt(valStr, 10) || 0;
+      if (val === 0) {
+        isVoiceOn = false;
+        voiceVolume = 0;
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          setWitchTalking(false);
+        }
+      } else {
+        isVoiceOn = true;
+        voiceVolume = Math.min(0.75, val / 100);
+      }
+      updateVoiceControlUI();
+    }
+
+    function speakSmoothThai(linesArray, force = false) {
+      const speechBox = document.getElementById('witch-speech-text');
+      const fullText = Array.isArray(linesArray) ? linesArray.join(' ') : linesArray;
+      if (speechBox) speechBox.textContent = fullText;
+
+      if ((!isVoiceOn && !force) || voiceVolume <= 0 || !('speechSynthesis' in window)) {
+        setWitchTalking(false);
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        selectedThaiVoice = findBestThaiFemaleVoice();
+
+        // รวมข้อความให้พูดต่อเนื่องในครั้งเดียว โดยใช้เครื่องหมายวรรคตอนช่วยเว้นจังหวะตามธรรมชาติ
+        // เพื่อไม่ให้เกิดอาการเร็ว-ช้าแกว่งไปมาจากการตัดท่อน
+        const naturalSentence = Array.isArray(linesArray)
+          ? linesArray.map(s => s.trim()).filter(Boolean).join(', ')
+          : String(linesArray).trim();
+
+        const utter = new SpeechSynthesisUtterance(naturalSentence);
+        utter.lang = 'th-TH';
+        if (selectedThaiVoice) {
+          utter.voice = selectedThaiVoice;
+        }
+
+        // ใช้ความเร็วและระดับเสียงมาตรฐาน (1.0) เพื่อให้เสียง Neural/Natural คงความเหมือนคนจริงที่สุด
+        utter.volume = Math.max(0.1, Math.min(0.75, voiceVolume));
+        utter.rate = 0.98;
+        utter.pitch = 1.0;
+
+        utter.onstart = () => setWitchTalking(true);
+        utter.onend = () => setWitchTalking(false);
+        utter.onerror = () => setWitchTalking(false);
+
+        // หน่วง 40ms หลัง cancel() เพื่อป้องกันบัคเสียงกระตุกใน Chrome/Safari
+        setTimeout(() => {
+          window.speechSynthesis.speak(utter);
+        }, 40);
+      } catch (err) {
+        setWitchTalking(false);
+      }
+    }
+
+    function replayStageVoice() {
+      initAudio();
+      SFX.click();
+      if (!isVoiceOn || voiceVolume <= 0) {
+        isVoiceOn = true;
+        voiceVolume = 0.40;
+        updateVoiceControlUI();
+      }
+      const stage = STAGES[currentStageIdx];
+      speakSmoothThai(stage.voiceLines, true);
+    }
+
+    /* =========================================================================
+       7. ระบบเสียงดนตรีแฟนตาซี (Web Audio API - ปรับลดความดังลง 60% ให้นุ่มละมุน)
+       ========================================================================= */
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playNote(freq, dur = 0.2, type = 'sine', vol = 0.045, delay = 0) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        // ใช้คลื่น sine นุ่มนวลแทนเสียงแหลม
+        osc.type = type === 'triangle' ? 'sine' : type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + delay + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur + 0.03);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      click() {
+        initAudio();
+        playNote(523.25, 0.09, 'sine', 0.045);
+        playNote(659.25, 0.11, 'sine', 0.04, 0.04);
+      },
+      remove() {
+        initAudio();
+        playNote(440.00, 0.09, 'sine', 0.04);
+        playNote(349.23, 0.11, 'sine', 0.035, 0.04);
+      },
+      splash() {
+        initAudio();
+        playNote(330, 0.1, 'sine', 0.05, 0);
+        playNote(493.88, 0.14, 'sine', 0.055, 0.06);
+        playNote(659.25, 0.18, 'sine', 0.045, 0.12);
+      },
+      stir() {
+        initAudio();
+        playNote(349.23, 0.12, 'sine', 0.04, 0);
+        playNote(392.00, 0.12, 'sine', 0.04, 0.12);
+        playNote(440.00, 0.15, 'sine', 0.04, 0.24);
+      },
+      sparkle() {
+        initAudio();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          playNote(f, 0.22, 'sine', 0.05, i * 0.06);
+        });
+      },
+      oops() {
+        initAudio();
+        playNote(293.66, 0.16, 'sine', 0.045, 0);
+        playNote(246.94, 0.24, 'sine', 0.045, 0.12);
+      },
+      fanfare() {
+        initAudio();
+        const melody = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+        const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+        melody.forEach((f, i) => playNote(f, 0.26, 'sine', 0.06, times[i]));
+      }
+    };
+
+    const FANTASY_BGM = [
+      523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.00, 783.99,
+      659.25, 523.25, 440.00, 523.25, 587.33, 0, 523.25, 0,
+      440.00, 523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33,
+      523.25, 587.33, 659.25, 523.25, 392.00, 0, 0, 0
+    ];
+
+    function startMusicLoop() {
+      if (bgmTimer) clearInterval(bgmTimer);
+      bgmTimer = setInterval(() => {
+        if (!isMusicOn || !audioCtx || audioCtx.state !== 'running') return;
+        const note = FANTASY_BGM[bgmStep % FANTASY_BGM.length];
+        if (note > 0) {
+          // เสียงดนตรีคลอเบาๆ ละมุนหู (ลดลง 60%)
+          playNote(note, 0.34, 'sine', 0.012);
+        }
+        bgmStep++;
+      }, 400);
+    }
+
+    function toggleMusic() {
+      initAudio();
+      isMusicOn = !isMusicOn;
+      document.getElementById('music-icon-box').innerHTML = isMusicOn ? SVG_ART.musicOn : SVG_ART.musicOff;
+      const txt = document.getElementById('music-text');
+      if (txt) txt.textContent = isMusicOn ? 'เพลง: เปิด' : 'เพลง: ปิด';
+      if (isMusicOn) SFX.click();
+    }
+
+    /* =========================================================================
+       8. การทำงานหลักของห้องทดลองปรุงน้ำยา
+       ========================================================================= */
+    function loadStage(idx, speak = true) {
+      currentStageIdx = idx;
+      const stage = STAGES[currentStageIdx];
+
+      document.getElementById('header-stage-num').textContent = stage.id;
+      document.getElementById('stage-badge').textContent = `สูตรที่ ${stage.id} • ${stage.concept}`;
+      document.getElementById('stage-title').textContent = stage.title;
+      document.getElementById('target-pet-name').textContent = stage.petName;
+      document.getElementById('target-pet-svg').innerHTML = SVG_ART[stage.petArtKey];
+      document.getElementById('target-recipe-hint').textContent = stage.recipeHint;
+
+      recipeBlocks = [...stage.initialRecipe];
+      resetCauldronVisuals();
+      renderPalette();
+      renderRecipeWorkspace();
+
+      if (speak) {
+        const lines = idx === 0 && studentProfile.name
+          ? [`สวัสดีจ้าน้อง ${studentProfile.name}`, ...stage.voiceLines]
+          : stage.voiceLines;
+        setTimeout(() => speakSmoothThai(lines, false), 220);
+      } else {
+        document.getElementById('witch-speech-text').textContent = stage.voiceLines.join(' ');
+      }
+    }
+
+    function resetCauldronVisuals() {
+      const liquid = document.getElementById('cauldron-liquid');
+      const glow = document.getElementById('cauldron-glow');
+      const badge = document.getElementById('cauldron-state-badge');
+      const potContents = document.getElementById('pot-contents-display');
+
+      liquid.setAttribute('fill', '#38BDF8');
+      glow.setAttribute('fill', '#38BDF8');
+      badge.textContent = 'น้ำใสบริสุทธิ์';
+      badge.className = 'px-3 py-1 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200 border border-sky-300';
+      potContents.innerHTML = '<span class="text-xs text-slate-400">ยังว่างเปล่า...</span>';
+    }
+
+    function renderPalette() {
+      const stage = STAGES[currentStageIdx];
+      const grid = document.getElementById('palette-grid');
+      grid.innerHTML = '';
+
+      stage.availableBlocks.forEach(blockId => {
+        const blk = BLOCK_TYPES[blockId];
+        const btn = document.createElement('button');
+        btn.disabled = isBrewing;
+        btn.onclick = () => addBlockToRecipe(blockId);
+        btn.className = `toy-btn min-h-[76px] sm:min-h-[84px] flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl bg-gradient-to-b ${blk.colorClass} text-white border-b-4 shadow-sm text-center`;
+        btn.innerHTML = `
+          <div class="w-8 h-8 sm:w-9 sm:h-9 mb-1">${SVG_ART[blockId]}</div>
+          <span class="font-bold text-xs sm:text-sm leading-tight">${blk.label}</span>
+          <span class="text-[10px] opacity-90 mt-0.5 line-clamp-1">${blk.sub}</span>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function addBlockToRecipe(blockId) {
+      if (isBrewing) return;
+      initAudio();
+      const stage = STAGES[currentStageIdx];
+
+      if (recipeBlocks.length >= stage.maxBlocks) {
+        SFX.oops();
+        speakSmoothThai([`รางสูตรใส่ได้สูงสุด ${stage.maxBlocks} ขั้นตอนจ้า`, 'ลองกดป้ายที่ไม่ใช้ออกก่อนนะ']);
+        return;
+      }
+
+      SFX.click();
+      recipeBlocks.push(blockId);
+      renderRecipeWorkspace();
+    }
+
+    function removeBlockAt(index) {
+      if (isBrewing) return;
+      initAudio();
+      SFX.remove();
+      recipeBlocks.splice(index, 1);
+      renderRecipeWorkspace();
+    }
+
+    function clearRecipe() {
+      if (isBrewing) return;
+      initAudio();
+      SFX.remove();
+      recipeBlocks = [];
+      resetCauldronVisuals();
+      renderRecipeWorkspace();
+    }
+
+    function renderRecipeWorkspace(activeIndex = -1) {
+      const stage = STAGES[currentStageIdx];
+      const workspace = document.getElementById('recipe-workspace');
+      document.getElementById('recipe-counter').textContent = `${recipeBlocks.length} / ${stage.maxBlocks}`;
+
+      if (recipeBlocks.length === 0) {
+        workspace.innerHTML = `
+          <div class="w-full h-full min-h-[135px] flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-center">
+            <div class="w-10 h-10 mb-1 opacity-75">${SVG_ART.potionLogo}</div>
+            <span class="text-xs sm:text-sm font-medium">แตะวัตถุดิบหรือคาถาด้านบน เพื่อนำมาเรียงในรางสูตรนะจ๊ะ</span>
+          </div>
+        `;
+        return;
+      }
+
+      workspace.innerHTML = '';
+      recipeBlocks.forEach((blkId, idx) => {
+        const blk = BLOCK_TYPES[blkId];
+        const isCurrent = idx === activeIndex;
+        const row = document.createElement('button');
+        row.id = `recipe-step-${idx}`;
+        row.disabled = isBrewing;
+        row.onclick = () => removeBlockAt(idx);
+        row.title = 'แตะเพื่อนำคำสั่งนี้ออก';
+
+        const isInsideLoop = idx > 0 && recipeBlocks[idx - 1] === 'LOOP3' && blkId !== 'LOOP3';
+
+        row.className = `toy-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-gradient-to-r ${blk.colorClass} text-white font-bold text-xs sm:text-sm border-b-4 shadow-sm transition-all ${
+          isCurrent ? 'step-active' : ''
+        } ${isInsideLoop ? 'ml-6 border-l-4 border-l-amber-300' : ''}`;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-black/25 text-xs flex items-center justify-center font-extrabold">${idx + 1}</span>
+            <div class="w-7 h-7 shrink-0">${SVG_ART[blkId]}</div>
+            <div class="text-left">
+              <div>${blk.label}</div>
+              ${isInsideLoop ? '<div class="text-[10px] text-amber-200">ทำซ้ำคำสั่งนี้ 3 รอบ!</div>' : ''}
+            </div>
+          </div>
+          <span class="text-xs bg-white/20 px-2 py-0.5 rounded-lg">ลบ</span>
+        `;
+        workspace.appendChild(row);
+      });
+
+      if (activeIndex >= 0) {
+        const el = document.getElementById(`recipe-step-${activeIndex}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    /* =========================================================================
+       9. ประมวลผลการปรุงน้ำยาทีละขั้นตอน (Brewing Engine)
+       ========================================================================= */
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    function spawnBubbles(colorHex) {
+      const layer = document.getElementById('bubbles-layer');
+      for (let i = 0; i < 6; i++) {
+        const b = document.createElement('div');
+        b.className = 'potion-bubble';
+        const size = Math.random() * 14 + 8;
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${Math.random() * 80 + 10}%`;
+        b.style.bottom = '0px';
+        b.style.backgroundColor = colorHex;
+        b.style.animationDelay = `${Math.random() * 0.4}s`;
+        layer.appendChild(b);
+        setTimeout(() => b.remove(), 1600);
+      }
+    }
+
+    async function animateDropItem(svgMarkup) {
+      const slot = document.getElementById('flying-item-slot');
+      slot.innerHTML = `<div class="w-full h-full animate-drop-item">${svgMarkup}</div>`;
+      await sleep(550);
+      slot.innerHTML = '';
+    }
+
+    function setControlsLocked(locked) {
+      isBrewing = locked;
+      document.getElementById('btn-brew').disabled = locked;
+      document.getElementById('btn-clear-recipe').disabled = locked;
+      renderPalette();
+      renderRecipeWorkspace();
+    }
+
+    async function brewPotion() {
+      if (isBrewing) return;
+      initAudio();
+
+      if (recipeBlocks.length === 0) {
+        SFX.oops();
+        speakSmoothThai(['รางสูตรยังว่างอยู่เลยจ้า', 'ลองกดเลือกวัตถุดิบด้านบนใส่ลงมาก่อนนะ']);
+        return;
+      }
+
+      setControlsLocked(true);
+      resetCauldronVisuals();
+
+      const potContents = document.getElementById('pot-contents-display');
+      potContents.innerHTML = '';
+
+      const expandedSteps = [];
+      for (let i = 0; i < recipeBlocks.length; i++) {
+        const blk = recipeBlocks[i];
+        if (blk === 'LOOP3') {
+          if (i + 1 < recipeBlocks.length && recipeBlocks[i + 1] !== 'LOOP3') {
+            const targetCmd = recipeBlocks[i + 1];
+            expandedSteps.push({ cmd: targetCmd, sourceIdx: i + 1 });
+            expandedSteps.push({ cmd: targetCmd, sourceIdx: i + 1 });
+            expandedSteps.push({ cmd: targetCmd, sourceIdx: i + 1 });
+            i++;
+          } else {
+            expandedSteps.push({ cmd: 'EMPTY_LOOP', sourceIdx: i });
+          }
+        } else {
+          expandedSteps.push({ cmd: blk, sourceIdx: i });
+        }
+      }
+
+      let currentColor = 'CLEAR';
+      let starActivated = false;
+      const executedCommands = [];
+
+      const cauldronBody = document.getElementById('cauldron-body');
+      const liquidEl = document.getElementById('cauldron-liquid');
+      const glowEl = document.getElementById('cauldron-glow');
+      const stateBadge = document.getElementById('cauldron-state-badge');
+
+      for (let s = 0; s < expandedSteps.length; s++) {
+        const { cmd, sourceIdx } = expandedSteps[s];
+        renderRecipeWorkspace(sourceIdx);
+
+        if (cmd === 'EMPTY_LOOP') {
+          await sleep(450);
+          continue;
+        }
+
+        executedCommands.push(cmd);
+
+        if (cmd === 'BERRY' || cmd === 'MILK' || cmd === 'BLUEBERRY') {
+          const meta = BLOCK_TYPES[cmd];
+          await animateDropItem(SVG_ART[cmd]);
+          SFX.splash();
+
+          if (cmd === 'BERRY') currentColor = 'PINK';
+          if (cmd === 'MILK') currentColor = 'WHITE';
+          if (cmd === 'BLUEBERRY') currentColor = 'PURPLE';
+
+          liquidEl.setAttribute('fill', meta.liquidColor);
+          glowEl.setAttribute('fill', meta.liquidColor);
+          stateBadge.textContent = meta.stateText;
+          spawnBubbles(meta.liquidColor);
+
+          const iconDiv = document.createElement('div');
+          iconDiv.className = 'w-6 h-6 shrink-0';
+          iconDiv.innerHTML = SVG_ART[cmd];
+          potContents.appendChild(iconDiv);
+
+          await sleep(450);
+        } else if (cmd === 'STIR') {
+          SFX.stir();
+          cauldronBody.classList.add('animate-stir');
+          spawnBubbles('#FDE047');
+
+          const iconDiv = document.createElement('div');
+          iconDiv.className = 'w-6 h-6 shrink-0';
+          iconDiv.innerHTML = SVG_ART.STIR;
+          potContents.appendChild(iconDiv);
+
+          await sleep(650);
+          cauldronBody.classList.remove('animate-stir');
+        } else if (cmd === 'IF_PURPLE_STAR') {
+          if (currentColor === 'PURPLE') {
+            await animateDropItem(SVG_ART.IF_PURPLE_STAR);
+            SFX.sparkle();
+            starActivated = true;
+            liquidEl.setAttribute('fill', '#E879F9');
+            glowEl.setAttribute('fill', '#FACC15');
+            stateBadge.textContent = 'น้ำยาสีม่วงประกายดาว!';
+            spawnBubbles('#FACC15');
+
+            const iconDiv = document.createElement('div');
+            iconDiv.className = 'w-6 h-6 shrink-0';
+            iconDiv.innerHTML = SVG_ART.IF_PURPLE_STAR;
+            potContents.appendChild(iconDiv);
+          } else {
+            SFX.oops();
+            stateBadge.textContent = 'น้ำยายังไม่เป็นสีม่วง (ข้ามผงดาว)';
+          }
+          await sleep(550);
+        }
+      }
+
+      renderRecipeWorkspace(-1);
+      setControlsLocked(false);
+
+      const stage = STAGES[currentStageIdx];
+      const isSuccess = stage.validate(executedCommands, recipeBlocks, { starActivated, currentColor });
+
+      if (isSuccess) {
+        SFX.fanfare();
+        launchConfetti();
+        unlockedPets.add(stage.id);
+        document.getElementById('pet-count-badge').textContent = unlockedPets.size;
+
+        document.getElementById('hatched-pet-svg').innerHTML = SVG_ART[stage.petArtKey];
+        document.getElementById('hatched-pet-name').textContent = stage.petName;
+        document.getElementById('hatched-pet-desc').textContent = stage.petDesc;
+
+        const isLast = currentStageIdx === STAGES.length - 1;
+        document.getElementById('btn-next-recipe').textContent = isLast
+          ? 'รับเกียรติบัตรคนเก่ง'
+          : 'ทำสูตรถัดไป';
+
+        const modal = document.getElementById('success-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        speakSmoothThai([
+          `ไชโย! เก่งมากเลยจ้าน้อง ${studentProfile.name}`,
+          `หนูเสก ${stage.petName} ออกมาได้สำเร็จแล้ว!`
+        ]);
+      } else {
+        SFX.oops();
+        speakSmoothThai(['เอ๊ะ สูตรน้ำยายังไม่ตรงตามเป้าหมายนะ', stage.wrongHint]);
+      }
+    }
+
+    function closeSuccessModal(goNext) {
+      const modal = document.getElementById('success-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      if (goNext) {
+        if (currentStageIdx === STAGES.length - 1) {
+          openCertificateModal();
+        } else {
+          loadStage(currentStageIdx + 1, true);
+        }
+      } else {
+        resetCauldronVisuals();
+      }
+    }
+
+    /* =========================================================================
+       10. เกียรติบัตร สมุดภาพสัตว์เลี้ยง เลือกด่าน ธีม และพลุกระดาษ
+       ========================================================================= */
+    function openCertificateModal() {
+      SFX.fanfare();
+      launchConfetti();
+      document.getElementById('cert-student-name').textContent = studentProfile.name || 'นักปรุงยาตัวน้อย';
+      document.getElementById('cert-student-info').textContent =
+        `ระดับชั้น ${studentProfile.grade || '-'} • เลขที่ ${studentProfile.number || '-'} • สะสมสัตว์เลี้ยง ${unlockedPets.size}/6 ตัว`;
+
+      const modal = document.getElementById('certificate-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      speakSmoothThai([
+        `ขอแสดงความยินดีกับน้อง ${studentProfile.name}`,
+        `ชั้น ${studentProfile.grade} เลขที่ ${studentProfile.number}`,
+        'หนูผ่านภารกิจนักคิดอัลกอริทึมครบทุกสูตรแล้วจ้า เก่งที่สุดเลย!'
+      ]);
+    }
+
+    function closeCertificateModal() {
+      const modal = document.getElementById('certificate-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openPetBook() {
+      initAudio();
+      SFX.click();
+      const grid = document.getElementById('petbook-grid');
+      grid.innerHTML = '';
+
+      STAGES.forEach(st => {
+        const isUnlocked = unlockedPets.has(st.id);
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-2xl border-2 text-center flex flex-col items-center ${
+          isUnlocked
+            ? 'bg-amber-50 dark:bg-purple-900/40 border-amber-300 dark:border-amber-500/60'
+            : 'bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 opacity-70'
+        }`;
+        card.innerHTML = `
+          <div class="w-14 h-14 my-1">${isUnlocked ? SVG_ART[st.petArtKey] : SVG_ART.EGG_MYSTERY}</div>
+          <div class="text-xs font-extrabold text-slate-800 dark:text-amber-200">${isUnlocked ? st.petName : 'ไข่ปริศนา'}</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">สูตรที่ ${st.id}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const modal = document.getElementById('petbook-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePetBook() {
+      const modal = document.getElementById('petbook-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openStageSelector() {
+      if (isBrewing) return;
+      initAudio();
+      SFX.click();
+      const grid = document.getElementById('stage-list-grid');
+      grid.innerHTML = '';
+
+      STAGES.forEach((st, idx) => {
+        const isDone = unlockedPets.has(st.id);
+        const isCurrent = idx === currentStageIdx;
+        const btn = document.createElement('button');
+        btn.onclick = () => {
+          closeStageSelector();
+          loadStage(idx, true);
+        };
+        btn.className = `toy-btn p-3 rounded-2xl border-b-4 text-left flex items-center gap-3 ${
+          isCurrent
+            ? 'bg-amber-300 text-amber-950 border-amber-500'
+            : isDone
+              ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-950 dark:text-emerald-100 border-emerald-400'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700'
+        }`;
+        btn.innerHTML = `
+          <div class="w-10 h-10 shrink-0">${isDone ? SVG_ART[st.petArtKey] : SVG_ART.potionLogo}</div>
+          <div>
+            <div class="text-xs font-extrabold opacity-75">สูตรที่ ${st.id} (${st.grade})</div>
+            <div class="text-sm font-bold leading-tight">${st.title}</div>
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+
+      const modal = document.getElementById('stage-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStageSelector() {
+      const modal = document.getElementById('stage-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleTheme() {
+      initAudio();
+      SFX.click();
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon-box').innerHTML = isDark ? SVG_ART.sun : SVG_ART.moon;
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#F472B6', '#38BDF8', '#FACC15', '#34D399', '#A855F7'];
+      const particles = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3.5 + 2.5,
+        vx: (Math.random() - 0.5) * 3,
+        angle: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 8
+      }));
+
+      let count = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.angle += p.spin;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        count++;
+        if (count < 120) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        selectedThaiVoice = findBestThaiFemaleVoice();
+      };
+    }
+
+    window.addEventListener('load', () => {
+      initStaticSVGs();
+      updateVoiceControlUI();
+      selectedThaiVoice = findBestThaiFemaleVoice();
+      loadStage(0, false);
+    });
+  </script>
+</body>
+</html>
